@@ -1,0 +1,7 @@
+strategy,category,api_key_required,best_for,key_parameter,limitation
+Dense Vector Retrieval,Semantic,Optional (depends on embedder),Paraphrases and conceptual queries,Top-K and embedding model,May miss exact codes or return near-duplicate chunks
+Sparse Retrieval (BM25),Lexical,No,Exact keywords acronyms and policy codes like POL-114,k1 and b saturation parameters,Fails when query and document use different vocabulary
+Hybrid Retrieval (RRF),Combined,Optional (depends on embedder),Production balanced recall across semantic and exact terms,Dense weight and RRF constant k,Slightly higher latency running two indexes
+MMR Retrieval,Diversity,Optional (depends on embedder),Avoiding redundant passages on broad topics,Lambda diversity factor (0 to 1),May drop slightly higher-scoring relevant chunks for variety
+Multi-Query Retrieval,Query Expansion,Yes for Gemini LLM mode,Ambiguous or underspecified user questions,Number of rewritten queries,Extra LLM call latency and possible drift
+Contextual Compression,Post-Retrieval,Optional (LLM mode only),Fitting dense facts into tight LLM context windows,Relevance threshold or extractor prompt,Lossy filtering can omit helpful surrounding context

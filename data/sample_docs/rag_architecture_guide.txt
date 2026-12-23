@@ -1,0 +1,22 @@
+Retrieval-Augmented Generation (RAG) Architecture Guide
+
+1. Overview
+Retrieval-Augmented Generation combines an external document retrieval system with a large language model (LLM). Instead of relying exclusively on parametric memory, the system retrieves relevant passages from an indexed corpus and injects them into the prompt as grounded context. This reduces hallucinations, improves factual freshness, and provides traceable citations.
+
+2. Document Ingestion and Chunking
+Source documents (PDF, DOCX, TXT, CSV, Markdown) are extracted, cleaned, and split into overlapping chunks. Typical recursive character splitting uses chunk sizes between 400 and 1000 characters with 10% to 20% overlap so concepts are not severed at chunk boundaries. Metadata such as source filename, page number, and chunk index is attached to every chunk.
+
+3. Dense vs Sparse Retrieval
+Dense retrieval encodes text into continuous vector embeddings using models such as Gemini Embedding or Sentence Transformers, storing them in FAISS for approximate or exact nearest-neighbor search. Dense vectors capture semantic similarity and paraphrases (for example, "home desk allowance" matching "home-office stipend").
+Sparse retrieval algorithms like BM25 score passages using exact term frequency and inverse document frequency (TF-IDF family with length normalization). BM25 excels on rare tokens, acronyms, part numbers, and policy identifiers such as POL-114 or SEC-INC-7.
+
+4. Hybrid Retrieval and Reciprocal Rank Fusion (RRF)
+Hybrid retrieval merges ranked lists from dense and sparse pipelines. Reciprocal Rank Fusion computes the fused score for each document as sum(weight_i / (k + rank_i)), where k is commonly set to 60. RRF is robust because it depends on ranks rather than incompatible raw score scales.
+
+5. Diversity and Query Enhancement
+Maximum Marginal Relevance (MMR) reduces redundancy by trading off query relevance against similarity to already selected chunks via the parameter lambda.
+Multi-Query Retrieval expands a single question into several differently phrased queries using an LLM, retrieves candidates for each variant, and deduplicates the union to improve recall on ambiguous questions.
+
+6. Contextual Compression and Evaluation
+Contextual compression filters or extracts only the query-relevant sentences from over-fetched chunks, decreasing token usage and prompt noise.
+Standard offline evaluation metrics include Precision@K, Recall@K, Mean Reciprocal Rank (MRR), Normalized Discounted Cumulative Gain (NDCG@K), and end-to-end retrieval latency in milliseconds.
